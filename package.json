@@ -1,0 +1,16 @@
+{
+  "name": "taskflow-db",
+  "version": "1.0.0",
+  "description": "TaskFlow DB with MongoDB Atlas and Mongoose",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.1",
+    "express": "^4.21.2",
+    "mongoose": "^8.8.3"
+  }
+}

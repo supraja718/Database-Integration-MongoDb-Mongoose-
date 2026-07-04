@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow DB</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 20px;
+        background: #f4f7fb;
+        color: #1f2937;
+      }
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+      input, button {
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      button {
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        border: none;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      .status {
+        margin-top: 12px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>TaskFlow DB</h1>
+      <p>Cloud-powered task persistence with MongoDB and Mongoose.</p>
+      <input id="taskInput" placeholder="Enter a task" />
+      <button id="addTaskBtn">Add Task</button>
+      <div id="status" class="status">Loading tasks...</div>
+      <ul id="taskList"></ul>
+    </div>
+
+    <script>
+      const taskInput = document.getElementById('taskInput');
+      const addTaskBtn = document.getElementById('addTaskBtn');
+      const taskList = document.getElementById('taskList');
+      const status = document.getElementById('status');
+
+      const renderTasks = (tasks) => {
+        taskList.innerHTML = '';
+        if (!tasks.length) {
+          taskList.innerHTML = '<li>No tasks yet.</li>';
+          return;
+        }
+
+        tasks.forEach((task) => {
+          const li = document.createElement('li');
+          li.textContent = `${task.text} ${task.completed ? '(completed)' : ''}`;
+          taskList.appendChild(li);
+        });
+      };
+
+      const loadTasks = async () => {
+        try {
+          const response = await fetch('/tasks');
+          const tasks = await response.json();
+          renderTasks(tasks);
+          status.textContent = 'Tasks loaded';
+        } catch (error) {
+          status.textContent = 'Unable to load tasks';
+        }
+      };
+
+      addTaskBtn.addEventListener('click', async () => {
+        const text = taskInput.value.trim();
+        if (!text) return;
+
+        try {
+          const response = await fetch('/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text })
+          });
+
+          if (response.ok) {
+            taskInput.value = '';
+            loadTasks();
+            status.textContent = 'Task added';
+          } else {
+            status.textContent = 'Failed to add task';
+          }
+        } catch (error) {
+          status.textContent = 'Failed to add task';
+        }
+      });
+
+      loadTasks();
+    </script>
+  </body>
+</html>
